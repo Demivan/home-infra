@@ -91,6 +91,16 @@ helmCharts:
               secretKeyRef:
                 name: authentik-secrets
                 key: audiobookshelf-oidc-client-secret
+          - name: FILEBROWSER_OIDC_CLIENT_ID
+            valueFrom:
+              secretKeyRef:
+                name: authentik-secrets
+                key: filebrowser-oidc-client-id
+          - name: FILEBROWSER_OIDC_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: authentik-secrets
+                key: filebrowser-oidc-client-secret
           - name: HOMEPAGE_OIDC_CLIENT_ID
             valueFrom:
               secretKeyRef:
@@ -140,6 +150,7 @@ helmCharts:
           - blueprint-adventurelog
           - blueprint-mealie
           - blueprint-audiobookshelf
+          - blueprint-filebrowser
           - blueprint-homepage
 
 resources:
@@ -152,4 +163,5 @@ resources:
   - blueprint-adventurelog.yaml
   - blueprint-mealie.yaml
   - blueprint-audiobookshelf.yaml
+  - blueprint-filebrowser.yaml
   - blueprint-homepage.yaml

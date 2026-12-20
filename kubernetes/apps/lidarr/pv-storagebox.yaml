@@ -1,14 +1,13 @@
-# Requires the SMB subdir `audiobooks/library` to already exist on the Storage
-# Box (create it once by hand); if missing, this PV fails to mount with
-# "mount error(2): No such file or directory". Shared between the
-# audiobookshelf and lidarr (slskd) namespaces (one PV each, same path).
+# The whole Storage Box share (no subDir), for FileBrowser. Overlaps every
+# other SMB volume, Immich's library and the music and audiobook libraries
+# included, so it is never backed up from here.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: lidarr-audiobooks
+  name: lidarr-storagebox
 spec:
   capacity:
-    storage: 300Gi
+    storage: 1Ti
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
@@ -26,10 +25,9 @@ spec:
   csi:
     driver: smb.csi.k8s.io
     readOnly: false
-    volumeHandle: lidarr-audiobooks
+    volumeHandle: lidarr-storagebox
     volumeAttributes:
       source: "//u569043.your-storagebox.de/backup"
-      subDir: "audiobooks/library"
     nodeStageSecretRef:
       name: smb-credentials
       namespace: csi-driver-smb

@@ -98,10 +98,6 @@ spec:
             - name: library
               mountPath: /music
               readOnly: true
-            # Audiobookshelf's library: finished audiobook downloads are moved
-            # here from /downloads by hand.
-            - name: audiobooks
-              mountPath: /audiobooks
           readinessProbe:
             tcpSocket:
               port: http
@@ -128,9 +124,6 @@ spec:
         - name: library
           persistentVolumeClaim:
             claimName: library
-        - name: audiobooks
-          persistentVolumeClaim:
-            claimName: audiobooks
 ---
 apiVersion: v1
 kind: Service

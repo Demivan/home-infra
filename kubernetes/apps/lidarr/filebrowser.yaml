@@ -1,0 +1,143 @@
+# FileBrowser Quantum: web file manager over the slskd downloads and the whole
+# Storage Box, e.g. to move finished audiobook downloads into
+# audiobooks/library. Lives in this namespace because `downloads` is a
+# local-path volume and can only be mounted from here (both pods share it
+# only because the cluster has a single node).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: filebrowser-data
+  namespace: lidarr
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: filebrowser
+  namespace: lidarr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: filebrowser
+  template:
+    metadata:
+      labels:
+        app: filebrowser
+    spec:
+      priorityClassName: app-default
+      # Same user as slskd, so files it downloaded can be moved and deleted.
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: filebrowser
+          image: gtstef/filebrowser:2.1.0-stable-slim
+          ports:
+            - name: http
+              containerPort: 80
+          env:
+            - name: TZ
+              value: Europe/Kyiv
+            - name: FILEBROWSER_CONFIG
+              value: /config/filebrowser.yaml
+            - name: FILEBROWSER_OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: filebrowser-secrets
+                  key: oidc-client-id
+            - name: FILEBROWSER_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: filebrowser-secrets
+                  key: oidc-client-secret
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            # SQLite database (FILEBROWSER_DATABASE_PATH) and cacheDir.
+            - name: data
+              mountPath: /home/filebrowser/data
+            - name: storagebox
+              mountPath: /storagebox
+            - name: downloads
+              mountPath: /downloads
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            # Indexing the Storage Box is the heavy part.
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: config
+          configMap:
+            name: filebrowser-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: filebrowser-data
+        - name: storagebox
+          persistentVolumeClaim:
+            claimName: storagebox
+        - name: downloads
+          persistentVolumeClaim:
+            claimName: downloads
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: filebrowser
+  namespace: lidarr
+spec:
+  selector:
+    app: filebrowser
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: filebrowser
+  namespace: lidarr
+  annotations:
+    gethomepage.dev/enabled: "true"
+    gethomepage.dev/name: Files
+    gethomepage.dev/description: Storage Box and downloads
+    gethomepage.dev/group: Media
+    gethomepage.dev/weight: "40"
+    gethomepage.dev/icon: sh-filebrowser-quantum.svg
+    gethomepage.dev/pod-selector: app=filebrowser
+    gethomepage.dev/siteMonitor: http://filebrowser.lidarr.svc/health
+spec:
+  parentRefs:
+    - name: internal
+      namespace: cilium-gateway
+  hostnames:
+    - files.home.demivan.me
+  rules:
+    - backendRefs:
+        - name: filebrowser
+          port: 80
