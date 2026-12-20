@@ -1,0 +1,43 @@
+http:
+  port: 80
+  # Behind the Cilium gateway: build the OIDC callback from the
+  # browser-facing scheme and host.
+  trustProxyHeaders: true
+  externalUrl: https://files.home.demivan.me
+server:
+  cacheDir: /home/filebrowser/data/tmp
+  sources:
+    - path: /storagebox
+      name: Storage Box
+      config:
+        defaultEnabled: true
+        defaultPermissions:
+          view: true
+          download: true
+          modify: true
+          create: true
+          delete: true
+    - path: /downloads
+      name: Downloads
+      config:
+        defaultEnabled: true
+        defaultPermissions:
+          view: true
+          download: true
+          modify: true
+          create: true
+          delete: true
+auth:
+  methods:
+    # With OIDC the only method, the login page redirects to Authentik.
+    password:
+      enabled: false
+    oidc:
+      enabled: true
+      # Client ID and secret come from FILEBROWSER_OIDC_CLIENT_ID/_SECRET.
+      issuerUrl: https://auth.home.demivan.me/application/o/filebrowser/
+      # Authentik's `profile` scope carries `groups`. The whole Storage Box
+      # is exposed, so only the admin group may sign in.
+      adminGroup: admin
+      userGroups:
+        - admin

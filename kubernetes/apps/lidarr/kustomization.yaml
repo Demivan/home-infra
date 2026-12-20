@@ -6,8 +6,18 @@ resources:
   - pv-library.yaml
   - pvc-library.yaml
   - pvc-downloads.yaml
+  - pv-storagebox.yaml
+  - pvc-storagebox.yaml
   - externalsecret.yaml
   - slskd.yaml
   - lidarr.yaml
   - soularr.yaml
+  - filebrowser.yaml
   - schedule.yaml
+
+# Generated with a content hash, so a config change rolls the pod.
+configMapGenerator:
+  - name: filebrowser-config
+    namespace: lidarr
+    files:
+      - config/filebrowser.yaml

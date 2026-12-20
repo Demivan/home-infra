@@ -1,0 +1,15 @@
+# Podcasts are downloaded by Audiobookshelf itself, so they get their own
+# volume; the `smb` StorageClass creates `audiobookshelf/audiobookshelf-podcasts`
+# on the Storage Box on first bind.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: audiobookshelf-podcasts
+  namespace: audiobookshelf
+spec:
+  storageClassName: smb
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 50Gi
