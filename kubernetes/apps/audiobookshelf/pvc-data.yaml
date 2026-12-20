@@ -1,0 +1,14 @@
+# SQLite database (/config) and covers, cache and built-in backups (/metadata).
+# Kept on local disk: SQLite on a CIFS mount corrupts under locking.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: audiobookshelf-data
+  namespace: audiobookshelf
+spec:
+  storageClassName: local-path
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
