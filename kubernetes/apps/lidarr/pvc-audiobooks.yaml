@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: audiobooks
+  namespace: lidarr
+  # Backed up once, from the audiobookshelf namespace.
+  annotations:
+    k8up.io/backup: "false"
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: lidarr-audiobooks
+  resources:
+    requests:
+      storage: 300Gi

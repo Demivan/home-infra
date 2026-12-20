@@ -1,0 +1,35 @@
+# Requires the SMB subdir `audiobooks/library` to already exist on the Storage
+# Box (create it once by hand); if missing, this PV fails to mount with
+# "mount error(2): No such file or directory". Shared between the
+# audiobookshelf and lidarr (slskd) namespaces (one PV each, same path).
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: lidarr-audiobooks
+spec:
+  capacity:
+    storage: 300Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  mountOptions:
+    - vers=3.0
+    - file_mode=0644
+    - dir_mode=0755
+    - uid=0
+    - gid=0
+    - noperm
+    - noserverino
+    - cache=strict
+    - actimeo=30
+  csi:
+    driver: smb.csi.k8s.io
+    readOnly: false
+    volumeHandle: lidarr-audiobooks
+    volumeAttributes:
+      source: "//u569043.your-storagebox.de/backup"
+      subDir: "audiobooks/library"
+    nodeStageSecretRef:
+      name: smb-credentials
+      namespace: csi-driver-smb

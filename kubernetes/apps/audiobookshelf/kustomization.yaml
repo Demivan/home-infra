@@ -4,7 +4,9 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - pvc-data.yaml
-  - pvc-media.yaml
+  - pv-library.yaml
+  - pvc-library.yaml
+  - pvc-podcasts.yaml
   - deployment.yaml
   - service.yaml
   - httproute.yaml

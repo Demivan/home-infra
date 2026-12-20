@@ -36,8 +36,10 @@ spec:
             - name: data
               mountPath: /metadata
               subPath: metadata
-            - name: media
-              mountPath: /media
+            - name: audiobooks
+              mountPath: /audiobooks
+            - name: podcasts
+              mountPath: /podcasts
           startupProbe:
             httpGet:
               path: /healthcheck
@@ -66,6 +68,9 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: audiobookshelf-data
-        - name: media
+        - name: audiobooks
           persistentVolumeClaim:
-            claimName: audiobookshelf-media
+            claimName: audiobookshelf-library
+        - name: podcasts
+          persistentVolumeClaim:
+            claimName: audiobookshelf-podcasts

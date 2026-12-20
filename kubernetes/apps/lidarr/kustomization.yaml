@@ -6,6 +6,8 @@ resources:
   - pv-library.yaml
   - pvc-library.yaml
   - pvc-downloads.yaml
+  - pv-audiobooks.yaml
+  - pvc-audiobooks.yaml
   - externalsecret.yaml
   - slskd.yaml
   - lidarr.yaml
