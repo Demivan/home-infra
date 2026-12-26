@@ -74,3 +74,10 @@ spec:
         createdb: false
         passwordSecret:
           name: mealie-db-credentials
+      - name: bookorbit
+        ensure: present
+        login: true
+        superuser: false
+        createdb: false
+        passwordSecret:
+          name: bookorbit-db-credentials

@@ -1,0 +1,138 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookorbit
+  namespace: bookorbit
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: bookorbit
+  template:
+    metadata:
+      labels:
+        app: bookorbit
+    spec:
+      priorityClassName: app-default
+      # Started as non-root, the entrypoint skips its chown and su-exec steps;
+      # fsGroup makes the volumes writable instead.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: bookorbit
+          image: ghcr.io/bookorbit/bookorbit:3.13.0
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: APP_URL
+              value: https://books.home.demivan.me
+            - name: TZ
+              value: Europe/Kyiv
+            - name: POSTGRES_HOST
+              value: postgres-rw.postgres.svc
+            - name: POSTGRES_DB
+              value: bookorbit
+            - name: POSTGRES_USER
+              value: bookorbit
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: bookorbit-secrets
+                  key: db-password
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bookorbit-secrets
+                  key: jwt-secret
+            - name: SETUP_BOOTSTRAP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bookorbit-secrets
+                  key: setup-token
+            - name: EMAIL_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bookorbit-secrets
+                  key: email-encryption-key
+            - name: MIGRATION_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bookorbit-secrets
+                  key: migration-encryption-key
+            - name: BOOK_REQUEST_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: bookorbit-secrets
+                  key: request-encryption-key
+            # Inside the cluster auth.home.demivan.me resolves to the gateway's
+            # private address, which BookOrbit refuses as an issuer by default.
+            - name: OIDC_ALLOW_LOCAL_ISSUERS
+              value: "true"
+            - name: LIBRARY_BROWSE_ROOT
+              value: /books
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: ebooks
+              mountPath: /books/ebooks
+            - name: audiobooks
+              mountPath: /books/audiobooks
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          # Database migrations run before the server starts listening.
+          startupProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          # The health endpoint also checks PostgreSQL, whose outages a restart
+          # of this pod cannot fix.
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 384Mi
+            # The entrypoint sizes the Node heap at 65% of this limit; the rest
+            # is for ffmpeg and cover rendering.
+            limits:
+              memory: 1536Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: bookorbit-data
+        - name: ebooks
+          persistentVolumeClaim:
+            claimName: bookorbit-ebooks
+        - name: audiobooks
+          persistentVolumeClaim:
+            claimName: bookorbit-audiobooks
+            readOnly: true
+        - name: tmp
+          emptyDir: {}

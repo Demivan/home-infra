@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - externalsecret.yaml
+  - pvc-data.yaml
+  - pvc-ebooks.yaml
+  - pv-audiobooks.yaml
+  - pvc-audiobooks.yaml
+  - deployment.yaml
+  - service.yaml
+  - httproute.yaml
+  - schedule.yaml
