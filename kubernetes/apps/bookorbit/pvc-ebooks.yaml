@@ -1,0 +1,14 @@
+# Writable library for ebooks, PDFs and comics. On local disk because BookOrbit
+# supports network shares only for read-only libraries.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bookorbit-ebooks
+  namespace: bookorbit
+spec:
+  storageClassName: local-path
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi

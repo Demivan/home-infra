@@ -1,7 +1,8 @@
 # Requires the SMB subdir `audiobooks/library` to already exist on the Storage
 # Box (create it once by hand); if missing, this PV fails to mount with
 # "mount error(2): No such file or directory". Shared between the
-# audiobookshelf namespace and the whole-share mount in lidarr (FileBrowser) (one PV each, same path).
+# audiobookshelf namespace, bookorbit (read-only) and the whole-share mount in
+# lidarr (FileBrowser), one PV each.
 apiVersion: v1
 kind: PersistentVolume
 metadata:

@@ -59,3 +59,18 @@ spec:
   owner: mealie
   cluster:
     name: postgres
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: bookorbit-db
+spec:
+  name: bookorbit
+  owner: bookorbit
+  cluster:
+    name: postgres
+  extensions:
+    # Only a superuser can create `vector`. BookOrbit installs its other
+    # extensions (uuid-ossp, pg_trgm, unaccent) itself.
+    - name: vector
+      ensure: present
