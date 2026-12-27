@@ -18,7 +18,7 @@ spec:
       priorityClassName: app-default
       containers:
         - name: audiobookshelf
-          image: ghcr.io/advplyr/audiobookshelf:3.0.0
+          image: ghcr.io/advplyr/audiobookshelf:3.0.1
           ports:
             - name: http
               containerPort: 80
