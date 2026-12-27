@@ -24,7 +24,7 @@ spec:
               type: RuntimeDefault
           containers:
             - name: reload
-              image: stalwartlabs/cli:1.0.14
+              image: stalwartlabs/cli:2.0.2
               args: ["create", "Action/ReloadTlsCertificates"]
               env:
                 - name: STALWART_URL
