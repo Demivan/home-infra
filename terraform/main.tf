@@ -53,7 +53,7 @@ provider "imager" {
 
 module "talos" {
   source  = "hcloud-talos/talos/hcloud"
-  version = "~> 3.0"
+  version = "~> 4.1"
 
   hcloud_token = local.hcloud_token
   cluster_name = "homelab"
@@ -68,7 +68,7 @@ module "talos" {
   kubernetes_version = var.kubernetes_version
 
   # Custom Talos image with extensions
-  talos_image_id_x86 = imager_image.talos.image_id
+  talos_image_x86 = { id = imager_image.talos.image_id }
 
   # Single control plane node, workloads scheduled on it
   control_plane_nodes = [
