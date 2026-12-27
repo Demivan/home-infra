@@ -85,7 +85,7 @@ infra/
 - **ExternalSecrets co-located with consumers** — each component owns its ExternalSecret, not centralized
 - **Priority classes:** infra-critical (Cilium, CCM/CSI) > platform (ArgoCD, Authentik, cert-manager) > app-default (Immich, oCIS, etc.) > best-effort (Minecraft)
 - **Talos image extensions:** qemu-guest-agent, nfs-utils, iscsi-tools — baked via Image Factory schematic
-- **hcloud-talos module** (v3) manages Hetzner infra + Talos bootstrap + initial Cilium/CCM deploy
+- **hcloud-talos module** (v4) manages Hetzner infra + Talos bootstrap + initial Cilium/CCM deploy
 - **HCP Terraform** runs apply remotely — `firewall_use_current_ip` doesn't work, use explicit source CIDRs
 - **Infisical** for all secrets — K8s Auth for ESO, Universal Auth (env vars) for Terraform
 - **Server-side diff** enabled in ArgoCD (`controller.diff.server.side: "true"`)
