@@ -16,6 +16,9 @@ spec:
         app: trilium
     spec:
       priorityClassName: app-default
+      # The variable injected for the trilium Service is TRILIUM_PORT, which
+      # Trilium reads as its listen port.
+      enableServiceLinks: false
       # Started as non-root, the entrypoint skips its chown and su steps;
       # fsGroup makes the volume writable instead.
       securityContext:
