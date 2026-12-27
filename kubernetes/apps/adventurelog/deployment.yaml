@@ -22,39 +22,11 @@ spec:
       securityContext:
         fsGroup: 65534
         fsGroupChangePolicy: OnRootMismatch
-      initContainers:
-        # The image's own nginx does `proxy_set_header X-Forwarded-Proto
-        # $scheme`, clobbering the `https` the Cilium Gateway sends. Django then
-        # sees a plaintext request and allauth hands Authentik an `http://`
-        # redirect_uri — which nothing serves, since the gateway only listens on
-        # 443. Rewrite that one directive to honour an inbound value instead.
-        # `grep` guards the patch: if upstream changes the line, this container
-        # fails loudly rather than silently leaving OIDC broken.
-        - name: patch-nginx-forwarded-proto
-          image: ghcr.io/seanmorley15/adventurelog:v0.13.0
-          command:
-            - /bin/bash
-            - -c
-            - |
-              set -euo pipefail
-              grep -qF 'proxy_set_header X-Forwarded-Proto $scheme;' /etc/nginx/nginx.conf
-              sed -e 's|^http {|http {\n    map $http_x_forwarded_proto $al_proto { default $http_x_forwarded_proto; "" $scheme; }|' \
-                  -e 's|proxy_set_header X-Forwarded-Proto \$scheme;|proxy_set_header X-Forwarded-Proto $al_proto;|' \
-                  /etc/nginx/nginx.conf > /nginx-conf/nginx.conf
-          volumeMounts:
-            - name: nginx-conf
-              mountPath: /nginx-conf
-          resources:
-            requests:
-              cpu: 10m
-              memory: 32Mi
-            limits:
-              memory: 64Mi
       containers:
         - name: adventurelog
           # All-in-one image: nginx on :80 fronting the SvelteKit frontend
           # (:3000) and the Django/gunicorn backend (:8000).
-          image: ghcr.io/seanmorley15/adventurelog:v0.13.0
+          image: ghcr.io/seanmorley15/adventurelog:v0.14.0
           ports:
             - name: http
               containerPort: 80
@@ -120,9 +92,6 @@ spec:
           volumeMounts:
             - name: media
               mountPath: /code/media
-            - name: nginx-conf
-              mountPath: /etc/nginx/nginx.conf
-              subPath: nginx.conf
           # First boot runs migrations and `download-countries`, which pulls the
           # world region dataset — several minutes and ~2GB RAM before nginx
           # starts listening. Hence the long startup budget and 2Gi limit.
@@ -153,5 +122,3 @@ spec:
         - name: media
           persistentVolumeClaim:
             claimName: adventurelog-media
-        - name: nginx-conf
-          emptyDir: {}
