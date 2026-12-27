@@ -1,0 +1,15 @@
+# SQLite database with every note and attachment, plus Trilium's own daily,
+# weekly and monthly copies of it in `backup/`. K8up reads the live database
+# file while it is in use, so prefer one of those copies when restoring.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: trilium-data
+  namespace: trilium
+spec:
+  storageClassName: local-path
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
