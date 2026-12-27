@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trilium
+  namespace: trilium
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: trilium
+  template:
+    metadata:
+      labels:
+        app: trilium
+    spec:
+      priorityClassName: app-default
+      # Started as non-root, the entrypoint skips its chown and su steps;
+      # fsGroup makes the volume writable instead.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: trilium
+          image: triliumnext/trilium:v0.109.0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: TZ
+              value: Europe/Kyiv
+            # Sign-in stays on the local password until OpenID is selected and
+            # an account is connected under Options > Password & Auth.
+            - name: TRILIUM_OAUTH_BASE_URL
+              value: https://notes.home.demivan.me
+            - name: TRILIUM_OAUTH_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: trilium-secrets
+                  key: oidc-client-id
+            - name: TRILIUM_OAUTH_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: trilium-secrets
+                  key: oidc-client-secret
+            - name: TRILIUM_OAUTH_ISSUER_BASE_URL
+              value: https://auth.home.demivan.me/application/o/trilium/
+            - name: TRILIUM_OAUTH_ISSUER_NAME
+              value: Authentik
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: data
+              mountPath: /home/node/trilium-data
+            - name: tmp
+              mountPath: /tmp
+          # With OpenID selected, every request (the health endpoint included)
+          # waits for Authentik's discovery document until it has loaded once.
+          # Startup and liveness check the port only, since restarting this pod
+          # cannot fix an Authentik outage. Database migrations run before the
+          # server starts listening.
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /api/health-check
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: trilium-data
+        - name: tmp
+          emptyDir: {}

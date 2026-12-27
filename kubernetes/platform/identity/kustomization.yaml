@@ -111,6 +111,16 @@ helmCharts:
               secretKeyRef:
                 name: authentik-secrets
                 key: bookorbit-oidc-client-secret
+          - name: TRILIUM_OIDC_CLIENT_ID
+            valueFrom:
+              secretKeyRef:
+                name: authentik-secrets
+                key: trilium-oidc-client-id
+          - name: TRILIUM_OIDC_CLIENT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: authentik-secrets
+                key: trilium-oidc-client-secret
           - name: HOMEPAGE_OIDC_CLIENT_ID
             valueFrom:
               secretKeyRef:
@@ -162,6 +172,7 @@ helmCharts:
           - blueprint-audiobookshelf
           - blueprint-filebrowser
           - blueprint-bookorbit
+          - blueprint-trilium
           - blueprint-homepage
 
 resources:
@@ -176,4 +187,5 @@ resources:
   - blueprint-audiobookshelf.yaml
   - blueprint-filebrowser.yaml
   - blueprint-bookorbit.yaml
+  - blueprint-trilium.yaml
   - blueprint-homepage.yaml
