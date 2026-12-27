@@ -4,6 +4,8 @@ metadata:
   name: postgres
 spec:
   instances: 1
+  # With a single instance, a disruption budget only blocks node drains.
+  enablePDB: false
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
