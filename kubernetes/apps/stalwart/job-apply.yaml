@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: apply
-          image: stalwartlabs/cli:1.0.13
+          image: stalwartlabs/cli:1.0.14
           args: ["apply", "--file", "/plan/plan.ndjson"]
           env:
             - name: STALWART_URL
