@@ -19,7 +19,7 @@ spec:
       containers:
         - name: mealie
           # Single image: the API on :9000 also serves the frontend.
-          image: ghcr.io/mealie-recipes/mealie:v3.30.0
+          image: ghcr.io/mealie-recipes/mealie:v3.33.0
           ports:
             - name: http
               containerPort: 9000
