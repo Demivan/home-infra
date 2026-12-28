@@ -21,6 +21,10 @@ spec:
         key: b2-app-key
   backup:
     schedule: "45 3 * * *"
+    # Must include the volume's group: K8up reports success even when it can't
+    # read the files.
+    podSecurityContext:
+      supplementalGroups: [65534]
   check:
     schedule: "30 4 * * 1"
   prune:

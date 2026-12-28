@@ -21,6 +21,11 @@ spec:
         key: b2-app-key
   backup:
     schedule: "0 4 * * *"
+    # Must match the owner of the app's files: K8up reports success even when it
+    # can't read them.
+    podSecurityContext:
+      runAsUser: 911
+      runAsGroup: 911
   check:
     schedule: "45 4 * * 1"
   prune:
