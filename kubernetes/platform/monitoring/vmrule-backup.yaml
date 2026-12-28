@@ -37,10 +37,21 @@ spec:
             description: "Backup job {{ $labels.job_name }} failed."
         - alert: K8upNoRecentBackup
           expr: |
-            time() - max by (namespace) (kube_job_status_completion_time{job_name=~".*backup.*"}) > 172800
+            time() - max by (namespace) (kube_job_status_completion_time{job_name=~"backup-.*"}) > 172800
           for: 10m
           labels:
             severity: critical
           annotations:
             summary: "No recent K8up backup in {{ $labels.namespace }}"
             description: "No successful backup in the last 48 hours."
+        # A running job also holds back the namespace's checks and prunes.
+        - alert: K8upJobStuck
+          expr: |
+            (time() - kube_job_status_start_time{job_name=~"(backup|check|prune)-.*"} > 7200)
+              and on (namespace, job_name) kube_job_status_active > 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "K8up job stuck in {{ $labels.namespace }}"
+            description: "Job {{ $labels.job_name }} has been running for more than 2 hours."
