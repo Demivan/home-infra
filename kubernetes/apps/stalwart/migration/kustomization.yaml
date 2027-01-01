@@ -1,14 +1,6 @@
-# Copies the v0.16 data store into a new v1 store with stalwart-migrate.
+# What stalwart-migrate needs to take mail received by v1 back to v0.16.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
   - pvc-state.yaml
-  - job-run.yaml
-
-configMapGenerator:
-  - name: stalwart-migrate
-    namespace: stalwart
-    files:
-      - answers.toml
-      - config-v1.json
