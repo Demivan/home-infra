@@ -1,14 +1,10 @@
-# Checks the live v0.16 settings against answers.toml and prints what the
-# migration would change. It reads the store while the server runs and copies
-# nothing. It fails when a question has no answer yet.
+# Copies the v0.16 store into the empty v1 store and verifies every message.
+# The server must be stopped. The v0.16 store is mounted read-only.
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: stalwart-migrate-prepare
+  name: stalwart-migrate-run
   namespace: stalwart
-  annotations:
-    # The pod template is immutable and names the ConfigMap by content hash.
-    argocd.argoproj.io/sync-options: Replace=true,Force=true
 spec:
   backoffLimit: 0
   template:
@@ -25,7 +21,7 @@ spec:
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: prepare
+        - name: run
           image: stalwartlabs/stalwart-migrate:1.2.0
           command: ["sh", "-c"]
           args:
@@ -33,9 +29,13 @@ spec:
               cp /etc/stalwart-migrate/answers.toml /var/lib/stalwart-migrate/answers.toml
               stalwart-migrate prepare --non-interactive \
                 --source /etc/stalwart/config.json \
+                --state /var/lib/stalwart-migrate || exit
+              stalwart-migrate run --final --yes --verify-full \
+                --source /etc/stalwart/config.json \
+                --target /etc/stalwart-migrate/config-v1.json \
                 --state /var/lib/stalwart-migrate
               status=$?
-              cat /var/lib/stalwart-migrate/prepare-report.txt
+              cat /var/lib/stalwart-migrate/final-report.txt
               exit $status
           volumeMounts:
             - name: config
@@ -47,7 +47,6 @@ spec:
             - name: data
               mountPath: /var/lib/stalwart
               readOnly: true
-            # Unused here; the volume is only provisioned once a pod mounts it.
             - name: data-v1
               mountPath: /var/lib/stalwart-v1
             - name: state
