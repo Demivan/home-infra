@@ -63,7 +63,6 @@ infra/
 │   │   ├── democratic-csi/  # democratic-csi local-hostpath + smb-client (Storage Box)
 │   │   ├── cnpg-system/     # CloudNativePG operator
 │   │   ├── netbird/         # NetBird routing peer for the service CIDR + ExternalSecret
-│   │   ├── tailscale/       # Tailscale operator, kept only until its resources are cleaned up
 │   │   └── common/          # Priority classes
 │   └── apps/                # immich, ocis, vaultwarden, radicale, minecraft, adventurelog
 ├── docs/                    # Architecture docs, plans
