@@ -5,8 +5,8 @@ Personal Kubernetes homelab on Hetzner Cloud, managed with OpenTofu + Talos Linu
 ## Architecture
 
 - **Compute:** 1x Hetzner CX43 (8 x86 vCPU / 16GB RAM), Falkenstein (`fsn1`), Talos Linux
-- **Networking:** Cilium (CNI + kube-proxy replacement), Tailscale (VPN mesh), Gateway API CRDs (standard channel v1.2.1)
-- **Internal DNS:** Split-horizon via `*.home.demivan.me` — CoreDNS rewrites to Cilium Gateway (NodePort), Tailscale Split DNS + Connector for tailnet client access
+- **Networking:** Cilium (CNI + kube-proxy replacement), NetBird (VPN mesh), Gateway API CRDs (standard channel v1.2.1)
+- **Internal DNS:** Split-horizon via `*.home.demivan.me` — CoreDNS rewrites to Cilium Gateway (NodePort), NetBird routing peer + match-domain nameserver for VPN client access
 - **Storage:** democratic-csi local-hostpath (local disk, dynamic PVs) + smb-client (Storage Box BX11, 1TB HDD) for bulk data via SMB/CIFS
 - **Backup:** K8up (PVC file-level restic backup) + CNPG Barman Cloud (PostgreSQL WAL + PITR) → Backblaze B2
 - **Secrets:** Infisical → External Secrets Operator (Kubernetes Auth) → K8s Secrets. Also Infisical Terraform provider for OpenTofu secrets.
@@ -33,10 +33,10 @@ Personal Kubernetes homelab on Hetzner Cloud, managed with OpenTofu + Talos Linu
 | BookOrbit | Ebooks, comics and audiobooks (ebooks on local disk, Audiobookshelf's library mounted read-only) | OIDC (configured in its UI) | `books.home.demivan.me` |
 | Trilium | Notes and saved web articles, linked zettelkasten style (SQLite) | OIDC (selected in its UI; the web clipper signs in with the local password) | `notes.home.demivan.me` |
 | FileBrowser Quantum | Web file manager over the whole Storage Box and slskd downloads (in the `lidarr` namespace) | OIDC, `admin` group only | `files.home.demivan.me` |
-| SearXNG | Metasearch engine behind the Homepage search box; stateless, configured from git | None (tailnet-only) | `search.home.demivan.me` |
+| SearXNG | Metasearch engine behind the Homepage search box; stateless, configured from git | None (VPN-only) | `search.home.demivan.me` |
 | Stalwart | Mail server (SMTP/IMAP/JMAP); mail ports public via a Cilium node-IPAM LoadBalancer; manages its own DNS records and DKIM keys | Internal directory | `mail.home.demivan.me` |
-| Minecraft GTNH | Game server (Tailscale-only) | N/A | |
-| Homepage | Dashboard; cards discovered from HTTPRoute annotations | None (tailnet-only) | `home.demivan.me` |
+| Minecraft GTNH | Game server (VPN-only) | N/A | |
+| Homepage | Dashboard; cards discovered from HTTPRoute annotations | None (VPN-only) | `home.demivan.me` |
 
 ## Repo Structure
 
@@ -62,8 +62,8 @@ infra/
 │   │   ├── k8up/            # K8up backup operator + ClusterExternalSecret
 │   │   ├── democratic-csi/  # democratic-csi local-hostpath + smb-client (Storage Box)
 │   │   ├── cnpg-system/     # CloudNativePG operator
-│   │   ├── tailscale/       # Tailscale operator + ExternalSecret + Connector (subnet router)
-│   │   ├── vpn-exit/        # Tailscale exit nodes routed through gluetun, one StatefulSet per location
+│   │   ├── netbird/         # NetBird routing peer for the service CIDR + ExternalSecret
+│   │   ├── tailscale/       # Tailscale operator, kept only until its resources are cleaned up
 │   │   └── common/          # Priority classes
 │   └── apps/                # immich, ocis, vaultwarden, radicale, minecraft, adventurelog
 ├── docs/                    # Architecture docs, plans
@@ -81,7 +81,8 @@ infra/
 - **Dashboard cards live on the route** — annotate a new app's HTTPRoute with `gethomepage.dev/*` (enabled, name, group, weight, icon, `pod-selector` matching its pods, `siteMonitor` on the in-cluster Service URL). Widget API keys go in as `{{HOMEPAGE_VAR_*}}`, never literal values.
 - **`cilium-internal` GatewayClass** — NodePort-backed (no Hetzner LB), used for all internal services via `*.home.demivan.me`
 - **`cilium-public` GatewayClass** — LoadBalancer Service with `loadBalancerClass: io.cilium/node` (Cilium Node IPAM, no Hetzner LB), so the `public` Gateway listens on the node's public IP. Routes attach only from namespaces labelled `home.demivan.me/public-gateway: allowed`; add each hostname to the `public-gateway` Certificate. `externalTrafficPolicy` must stay `Cluster` for Gateway Services.
-- **Split-horizon DNS** — CoreDNS rewrites `*.home.demivan.me` → `cilium-gateway-internal.cilium-gateway.svc.cluster.local`. Tailscale Connector advertises service CIDR `10.0.8.0/21`. Tailscale Split DNS (admin console) sends `home.demivan.me` queries to CoreDNS at `10.0.8.10`.
+- **Split-horizon DNS** — CoreDNS rewrites `*.home.demivan.me` → `cilium-gateway-internal.cilium-gateway.svc.cluster.local`. The NetBird routing peer serves the service CIDR `10.0.8.0/21`, and a NetBird nameserver with match domain `home.demivan.me` sends those queries to CoreDNS at `10.0.8.10`. The network, access policy and nameserver are configured in the NetBird dashboard.
+- **No NetBird operator** — its chart installs a fail-closed webhook on all pods, which can stop this single-node cluster from recovering after a restart. Run the plain client instead.
 - **democratic-csi local-hostpath** for dynamic volume provisioning on local disk; **smb-client** for Storage Box bulk data via SMB/CIFS
 - **K8up** for PVC backup to Backblaze B2 (restic, per-namespace Schedule CRDs). **CNPG Barman Cloud** for PostgreSQL (WAL archiving + PITR). Namespaces with `backup: enabled` label receive backup credentials via ClusterExternalSecret.
 - **ExternalSecrets co-located with consumers** — each component owns its ExternalSecret, not centralized
