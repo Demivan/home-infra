@@ -33,6 +33,7 @@ Personal Kubernetes homelab on Hetzner Cloud, managed with OpenTofu + Talos Linu
 | BookOrbit | Ebooks, comics and audiobooks (ebooks on local disk, Audiobookshelf's library mounted read-only) | OIDC (configured in its UI) | `books.home.demivan.me` |
 | Trilium | Notes and saved web articles, linked zettelkasten style (SQLite) | OIDC (selected in its UI; the web clipper signs in with the local password) | `notes.home.demivan.me` |
 | FileBrowser Quantum | Web file manager over the whole Storage Box and slskd downloads (in the `lidarr` namespace) | OIDC, `admin` group only | `files.home.demivan.me` |
+| SearXNG | Metasearch engine behind the Homepage search box; stateless, configured from git | None (tailnet-only) | `search.home.demivan.me` |
 | Stalwart | Mail server (SMTP/IMAP/JMAP); mail ports public via a Cilium node-IPAM LoadBalancer; manages its own DNS records and DKIM keys | Internal directory | `mail.home.demivan.me` |
 | Minecraft GTNH | Game server (Tailscale-only) | N/A | |
 | Homepage | Dashboard; cards discovered from HTTPRoute annotations | None (tailnet-only) | `home.demivan.me` |
