@@ -4,7 +4,7 @@ kind: Kustomization
 
 resources:
   - pvc-state.yaml
-  - job-prepare.yaml
+  - job-run.yaml
 
 configMapGenerator:
   - name: stalwart-migrate
