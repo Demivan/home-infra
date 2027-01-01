@@ -1,0 +1,68 @@
+# Routing peer for the cluster's service CIDR. The network, its resource, the
+# access policy and the DNS nameserver are configured in the NetBird dashboard.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: netbird-router
+  namespace: netbird
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: netbird-router
+  template:
+    metadata:
+      labels:
+        app: netbird-router
+    spec:
+      priorityClassName: platform
+      automountServiceAccountToken: false
+      containers:
+        - name: netbird
+          image: ghcr.io/netbirdio/netbird:0.86.1
+          env:
+            - name: NB_SETUP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: netbird-setup-key
+                  key: setup-key
+            - name: NB_HOSTNAME
+              value: k8s-router
+            - name: NB_LOG_FILE
+              value: console
+            # The router only forwards traffic, so the pod keeps cluster DNS.
+            - name: NB_DISABLE_DNS
+              value: "true"
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: state
+              mountPath: /var/lib/netbird
+          startupProbe:
+            exec:
+              command: ["netbird", "status", "--check", "startup"]
+            periodSeconds: 5
+            timeoutSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command: ["netbird", "status", "--check", "ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+          # A logged-out daemon never logs in again by itself; restarting the
+          # container enrolls it with the setup key.
+          livenessProbe:
+            exec:
+              command: ["netbird", "status", "--check", "ready"]
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: state
+          emptyDir: {}
