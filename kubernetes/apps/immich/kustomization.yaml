@@ -42,6 +42,10 @@ helmCharts:
           main:
             containers:
               main:
+                env:
+                  # Stored embeddings only work with the model that made them:
+                  # after changing it, run the Smart Search job for all assets.
+                  IMMICH_CONFIG_MACHINE_LEARNING_CLIP_MODEL_NAME: ViT-B-16-SigLIP2__webli
                 # The v3 server idles near 1Gi (plugin runtime, workflows,
                 # OpenTelemetry), so 1Gi limits OOM-kill it on startup.
                 resources:
@@ -63,7 +67,7 @@ helmCharts:
                     memory: 1Gi
                   limits:
                     cpu: 1000m
-                    memory: 2Gi
+                    memory: 4Gi
         persistence:
           cache:
             enabled: true
