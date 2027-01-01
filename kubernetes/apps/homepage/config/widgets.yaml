@@ -5,5 +5,9 @@
       timeStyle: short
       hourCycle: h23
 - search:
-    provider: duckduckgo
+    provider: custom
+    url: https://search.home.demivan.me/search?q=
+    # Requested by the Homepage server, not the browser.
+    suggestionUrl: http://searxng.searxng.svc/autocompleter?q=
+    showSearchSuggestions: true
     target: _blank

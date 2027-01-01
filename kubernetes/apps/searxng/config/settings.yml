@@ -1,0 +1,15 @@
+# Merged over the defaults built into the image:
+# https://docs.searxng.org/admin/settings/
+use_default_settings: true
+
+search:
+  autocomplete: duckduckgo
+  favicon_resolver: duckduckgo
+
+server:
+  base_url: https://search.home.demivan.me/
+  # Result thumbnails load through SearXNG, so browsers don't contact the sites
+  # they come from.
+  image_proxy: true
+  # Only tailnet clients can reach this instance.
+  limiter: false
