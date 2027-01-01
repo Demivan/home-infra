@@ -6,6 +6,8 @@ resources:
   - externalsecret.yaml
   - certificate.yaml
   - pvc-data.yaml
+  - pvc-data-v1.yaml
+  - migration
   - deployment.yaml
   - service.yaml
   - service-mail.yaml

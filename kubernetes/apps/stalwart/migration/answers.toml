@@ -1,0 +1,22 @@
+# Decisions for stalwart-migrate, which refuses to copy anything while a
+# question about the v0.16 settings has no answer here.
+version = 1
+
+[global.categories]
+include = ["settings", "principals", "mail", "calendars", "contacts", "files", "sieve", "identities", "push_subscriptions", "spam_samples", "reports", "archive", "spam_model", "queue", "tasks", "telemetry"]
+
+[global.new_permissions]
+action = "grant"
+
+# Settings left at a v0.16 default follow the v1 default, Pyzor being off included.
+[global.changed_defaults]
+policy = "inherit"
+overrides = {}
+
+[instance.oauth_registration."x:OidcProvider"]
+action = "accept"
+
+# The Cilium gateway is the only proxy in front of the HTTP listener.
+[instance.http_forwarded."x:Http"]
+source = "xForwardedFor"
+hops = 1

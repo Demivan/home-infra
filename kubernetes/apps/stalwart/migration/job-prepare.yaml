@@ -1,0 +1,85 @@
+# Checks the live v0.16 settings against answers.toml and prints what the
+# migration would change. It reads the store while the server runs and copies
+# nothing. It fails when a question has no answer yet.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stalwart-migrate-prepare
+  namespace: stalwart
+  annotations:
+    # The pod template is immutable and names the ConfigMap by content hash.
+    argocd.argoproj.io/sync-options: Replace=true,Force=true
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 2000
+        runAsGroup: 2000
+        runAsNonRoot: true
+        fsGroup: 2000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: prepare
+          image: stalwartlabs/stalwart-migrate:1.2.0
+          command: ["sh", "-c"]
+          args:
+            - |
+              cp /etc/stalwart-migrate/answers.toml /var/lib/stalwart-migrate/answers.toml
+              stalwart-migrate prepare --non-interactive \
+                --source /etc/stalwart/config.json \
+                --state /var/lib/stalwart-migrate
+              status=$?
+              cat /var/lib/stalwart-migrate/prepare-report.txt
+              exit $status
+          volumeMounts:
+            - name: config
+              mountPath: /etc/stalwart
+              readOnly: true
+            - name: migrate-config
+              mountPath: /etc/stalwart-migrate
+              readOnly: true
+            - name: data
+              mountPath: /var/lib/stalwart
+              readOnly: true
+            # Unused here; the volume is only provisioned once a pod mounts it.
+            - name: data-v1
+              mountPath: /var/lib/stalwart-v1
+            - name: state
+              mountPath: /var/lib/stalwart-migrate
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: config
+          configMap:
+            name: stalwart-config
+        - name: migrate-config
+          configMap:
+            name: stalwart-migrate
+        - name: data
+          persistentVolumeClaim:
+            claimName: stalwart-data
+        - name: data-v1
+          persistentVolumeClaim:
+            claimName: stalwart-data-v1
+        - name: state
+          persistentVolumeClaim:
+            claimName: stalwart-migrate-state
+        - name: tmp
+          emptyDir: {}
