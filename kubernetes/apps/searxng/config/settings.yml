@@ -11,5 +11,5 @@ server:
   # Result thumbnails load through SearXNG, so browsers don't contact the sites
   # they come from.
   image_proxy: true
-  # Only tailnet clients can reach this instance.
+  # Only VPN clients can reach this instance.
   limiter: false
