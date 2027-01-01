@@ -1,0 +1,14 @@
+# Progress and reports of the migration. A rollback to v0.16 reads it to restore
+# the original settings, so it has to outlive the cutover.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: stalwart-migrate-state
+  namespace: stalwart
+spec:
+  storageClassName: local-path
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

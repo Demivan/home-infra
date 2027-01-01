@@ -1,0 +1,14 @@
+# Data store for Stalwart v1. The v0.16 store in stalwart-data must never be
+# mounted by a v1 server: v1 damages it while refusing to open it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: stalwart-data-v1
+  namespace: stalwart
+spec:
+  storageClassName: local-path
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
