@@ -14,7 +14,7 @@ resources:
   - httproute.yaml
   - httproute-mta-sts.yaml
   - httproute-autoconfig.yaml
-  - job-apply.yaml
+  # job-apply.yaml is left out while the server is stopped: it needs the API.
   - cronjob-reload-tls.yaml
   - schedule.yaml
 
