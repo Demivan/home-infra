@@ -8,9 +8,9 @@ include = ["settings", "principals", "mail", "calendars", "contacts", "files", "
 [global.new_permissions]
 action = "grant"
 
-# Keeps v0.16 defaults whose change would alter behaviour, adopts the rest.
+# Settings left at a v0.16 default follow the v1 default, Pyzor being off included.
 [global.changed_defaults]
-policy = "recommended"
+policy = "inherit"
 overrides = {}
 
 [instance.oauth_registration."x:OidcProvider"]
