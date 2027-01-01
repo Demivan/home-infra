@@ -4,7 +4,8 @@ metadata:
   name: stalwart
   namespace: stalwart
 spec:
-  replicas: 1
+  # The store is being migrated to v1 and must not change meanwhile.
+  replicas: 0
   # RocksDB allows one process per data directory.
   strategy:
     type: Recreate
